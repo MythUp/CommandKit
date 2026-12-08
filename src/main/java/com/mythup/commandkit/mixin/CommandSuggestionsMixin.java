@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -106,7 +105,7 @@ public abstract class CommandSuggestionsMixin {
                 .mapToInt(suggestion -> font.width(suggestion.getText()))
                 .max()
                 .orElse(0);
-        int left = Mth.clamp(
+        int left = Math.clamp(
                 input.getScreenX(custom.getRange().getStart()),
                 0,
                 input.getScreenX(0) + input.getInnerWidth() - width

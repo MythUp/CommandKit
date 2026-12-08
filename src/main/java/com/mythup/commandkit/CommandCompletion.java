@@ -7,10 +7,10 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
 import java.lang.reflect.Field;
@@ -70,7 +70,7 @@ public final class CommandCompletion {
      * Existing server nodes are left untouched.
      */
     public static synchronized void registerCommands(
-            CommandDispatcher<SharedSuggestionProvider> dispatcher
+            CommandDispatcher<SuggestionContext> dispatcher
     ) {
         if (dispatcher == null) {
             return;
@@ -90,18 +90,18 @@ public final class CommandCompletion {
                 continue;
             }
             for (String alias : command.names()) {
-                com.mojang.brigadier.tree.CommandNode<SharedSuggestionProvider> existing =
+                com.mojang.brigadier.tree.CommandNode<SuggestionContext> existing =
                         dispatcher.getRoot().getChild(alias);
                 boolean alreadyRedirected = false;
 
                 if (existing != null) {
                     if (!alias.equalsIgnoreCase(command.primaryName())) {
-                        com.mojang.brigadier.tree.CommandNode<SharedSuggestionProvider> canonical =
+                        com.mojang.brigadier.tree.CommandNode<SuggestionContext> canonical =
                                 dispatcher.getRoot().getChild(command.primaryName());
                         if (canonical != null) {
                             removeRootChild(dispatcher, alias);
                             dispatcher.register(LiteralArgumentBuilder
-                            .<SharedSuggestionProvider>literal(alias)
+                            .<SuggestionContext>literal(alias)
                             .redirect(canonical));
                             alreadyRedirected = true;
                         } else {
@@ -118,11 +118,11 @@ public final class CommandCompletion {
 
                 // Only register as literal if we haven't already handled the alias
                 if (!alreadyRedirected) {
-                    com.mojang.brigadier.tree.CommandNode<SharedSuggestionProvider> canonical =
+                    com.mojang.brigadier.tree.CommandNode<SuggestionContext> canonical =
                             dispatcher.getRoot().getChild(command.primaryName());
                     if (canonical != null && !alias.equalsIgnoreCase(command.primaryName())) {
                         dispatcher.register(LiteralArgumentBuilder
-                                .<SharedSuggestionProvider>literal(alias)
+                                .<SuggestionContext>literal(alias)
                                 .redirect(canonical));
                     } else {
                         dispatcher.register(buildLiteral(command, alias));
@@ -134,15 +134,15 @@ public final class CommandCompletion {
 
     @SuppressWarnings("unchecked")
     private static void removeRootChild(
-            CommandDispatcher<SharedSuggestionProvider> dispatcher,
+            CommandDispatcher<SuggestionContext> dispatcher,
             String name
     ) {
         try {
             Field childrenField = com.mojang.brigadier.tree.CommandNode.class
                     .getDeclaredField("children");
             childrenField.setAccessible(true);
-            Map<String, com.mojang.brigadier.tree.CommandNode<SharedSuggestionProvider>> children =
-                    (Map<String, com.mojang.brigadier.tree.CommandNode<SharedSuggestionProvider>>)
+            Map<String, com.mojang.brigadier.tree.CommandNode<SuggestionContext>> children =
+                    (Map<String, com.mojang.brigadier.tree.CommandNode<SuggestionContext>>)
                             childrenField.get(dispatcher.getRoot());
             children.remove(name.toLowerCase(Locale.ROOT));
         } catch (ReflectiveOperationException exception) {
@@ -150,28 +150,28 @@ public final class CommandCompletion {
         }
     }
 
-    private static LiteralArgumentBuilder<SharedSuggestionProvider> buildLiteral(
+    private static LiteralArgumentBuilder<SuggestionContext> buildLiteral(
             com.mythup.commandkit.CommandNode node,
             String name
     ) {
-        LiteralArgumentBuilder<SharedSuggestionProvider> builder =
+        LiteralArgumentBuilder<SuggestionContext> builder =
                 LiteralArgumentBuilder.literal(name);
         appendArguments(builder, node);
         return builder;
     }
 
     private static void appendArguments(
-            ArgumentBuilder<SharedSuggestionProvider, ?> parent,
+            ArgumentBuilder<SuggestionContext, ?> parent,
             com.mythup.commandkit.CommandNode node
     ) {
-        ArgumentBuilder<SharedSuggestionProvider, ?> current = parent;
+        ArgumentBuilder<SuggestionContext, ?> current = parent;
         for (CommandArgument argument : node.arguments()) {
-            RequiredArgumentBuilder<SharedSuggestionProvider, String> argumentBuilder =
+            RequiredArgumentBuilder<SuggestionContext, String> argumentBuilder =
                     RequiredArgumentBuilder.argument(
                             argument.name(),
                             argument.type() == ArgumentType.REST_MESSAGE
-                                    ? StringArgumentType.greedyString()
-                                    : StringArgumentType.word()
+                                    ? StringArgument.greedyString()
+                                    : StringArgument.word()
                     );
             argumentBuilder.suggests((context, suggestionsBuilder) -> {
                 suggestArgument(suggestionsBuilder, argument, context.getInput());

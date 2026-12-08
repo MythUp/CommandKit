@@ -2,7 +2,7 @@
 
 [![CurseForge](https://img.shields.io/curseforge/dt/1681891?logo=curseforge&label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/commandkit)
 
-CommandKit is a client-only Fabric library mod for Minecraft 26.2+.
+CommandKit is a client-only Fabric library mod for Minecraft 26.4+.
 It provides a reusable CommandKit API for other client mods.
 
 ## Features
@@ -24,7 +24,7 @@ The dedicated template is available here: [mythup/CommandKit-template](https://g
 Maven coordinates:
 
 ```text
-com.mythup:commandkit:1.2.2+26.3
+com.mythup:commandkit:1.2.3+26.4
 ```
 
 ```groovy
@@ -35,7 +35,7 @@ repositories {
 }
 
 dependencies {
-    implementation "com.mythup:commandkit:1.2.2+26.3"
+    implementation "com.mythup:commandkit:1.2.3+26.4"
 }
 ```
 
@@ -72,7 +72,7 @@ For GitHub Actions, the repository must provide `GITHUB_ACTOR` and
 consumers. The package must be granted access to the `MythUp/CommandKit`
 repository in GitHub package settings.
 
-The project requires Java 25, Fabric Loader 0.19.5, and Minecraft 26.2+
+The project requires Java 25, Fabric Loader 0.20.1, and Minecraft 26.4+
 
 ## License
 
